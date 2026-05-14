@@ -172,11 +172,39 @@
         color: #e9ecef;
         margin-bottom: 20px;
     }
+    /* TOMBOL BATAL KECIL DI TABEL */
+    .btn-batal-table {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 15px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .btn-batal-table:hover {
+        background-color: #c82333;
+        color: white;
+        transform: translateY(-2px);
+    }
 </style>
+
+{{-- LOGIKA GROUPING KERANJANG (Menggabungkan barang dengan kode struk yang sama) --}}
+@php
+    $groupedOrders = $orders->groupBy(function($order) {
+        // Mengambil kode dasar (misal WEB-123456 dari WEB-123456-0)
+        return preg_replace('/-\d+$/', '', $order->order_code);
+    });
+@endphp
 
 <div class="container mt-5 mb-5">
     <div class="row justify-content-center">
-        <div class="col-md-11 col-lg-12"> <div class="d-flex justify-content-between align-items-end mb-5">
+        <div class="col-md-11 col-lg-12"> 
+            <div class="d-flex justify-content-between align-items-end mb-5">
                 <div>
                     <h3 class="page-title">Riwayat Pesanan</h3>
                     <p class="text-muted mb-0 mt-2 small">Daftar transaksi yang pernah Anda lakukan.</p>
@@ -186,7 +214,7 @@
                 </a>
             </div>
 
-            @if($orders->isEmpty())
+            @if($groupedOrders->isEmpty())
                 <div class="card card-history text-center py-5 px-3">
                     <div class="card-body">
                         <i class="fas fa-shopping-basket fa-4x empty-state-icon"></i>
@@ -204,47 +232,57 @@
                             <thead>
                                 <tr>
                                     <th>Kode Transaksi</th>
-                                    <th>Detail Produk</th>
+                                    <th>Detail Produk (Keranjang)</th>
                                     <th>Total Bayar</th>
                                     <th>Status Pesanan</th>
                                     <th>Tanggal</th>
-                                    <th class="text-center">Aksi</th> </tr>
+                                    <th class="text-center">Pembayaran</th> 
+                                </tr>
                             </thead>
                             <tbody>
-                                @foreach($orders as $order)
+                                @foreach($groupedOrders as $baseCode => $group)
+                                    @php
+                                        // Mengambil informasi gabungan dari grup keranjang ini
+                                        $firstOrder = $group->first();
+                                        $totalPrice = $group->sum('total_price');
+                                        $status = $firstOrder->status;
+                                        $date = $firstOrder->created_at;
+                                    @endphp
                                 <tr>
                                     <td class="px-4">
                                         <span class="badge badge-transaction">
-                                            {{ $order->order_code }}
+                                            {{ $baseCode }}
                                         </span>
                                     </td>
                                     
                                     <td>
-                                        <h6 class="fw-bold mb-1 text-dark">
-                                            {{ $order->product->product_name ?? 'Produk Tidak Tersedia' }}
-                                        </h6>
-                                        <div class="text-muted small">
-                                            <i class="fas fa-layer-group me-1"></i> 
-                                            {{ $order->total_item }} item x Rp {{ number_format($order->product->price ?? 0, 0, ',', '.') }}
-                                        </div>
+                                        <ul class="list-unstyled mb-0">
+                                            @foreach($group as $item)
+                                            <li class="mb-1" style="font-size: 0.9rem;">
+                                                <i class="fas fa-angle-right text-muted me-1 small"></i>
+                                                <span class="fw-bold text-dark">{{ $item->product->product_name ?? 'Produk Dihapus' }}</span>
+                                                <span class="text-muted ms-1">({{ $item->total_item }}x Rp {{ number_format($item->product->price ?? 0, 0, ',', '.') }})</span>
+                                            </li>
+                                            @endforeach
+                                        </ul>
                                     </td>
 
                                     <td>
                                         <h6 class="fw-bold text-success mb-0">
-                                            Rp {{ number_format($order->total_price, 0, ',', '.') }}
+                                            Rp {{ number_format($totalPrice, 0, ',', '.') }}
                                         </h6>
                                     </td>
 
                                     <td>
-                                        @if($order->status == 'pending')
+                                        @if($status == 'pending')
                                             <span class="badge badge-status-pending px-3 py-2 rounded-pill">
                                                 <i class="fas fa-clock me-1"></i> Menunggu
                                             </span>
-                                        @elseif($order->status == 'confirmed')
+                                        @elseif($status == 'confirmed')
                                             <span class="badge badge-status-confirmed px-3 py-2 rounded-pill">
                                                 <i class="fas fa-box-open me-1"></i> Diproses
                                             </span>
-                                        @elseif($order->status == 'completed')
+                                        @elseif($status == 'completed')
                                             <span class="badge badge-status-completed px-3 py-2 rounded-pill">
                                                 <i class="fas fa-check-circle me-1"></i> Selesai
                                             </span>
@@ -256,17 +294,33 @@
                                     </td>
 
                                     <td class="text-muted small">
-                                        <div class="fw-bold">{{ $order->created_at->format('d M Y') }}</div>
-                                        <div>{{ $order->created_at->format('H:i') }} WIB</div>
+                                        <div class="fw-bold">{{ $date->format('d M Y') }}</div>
+                                        <div>{{ $date->format('H:i') }} WIB</div>
                                     </td>
 
                                     <td class="text-center">
-                                        @if($order->status == 'pending')
-                                            <a href="{{ route('customer.order.pay', $order->order_code) }}" class="btn-bayar-table shadow-sm">
-                                                <i class="fas fa-credit-card me-1"></i> Bayar
-                                            </a>
+                                        @if($status == 'pending')
+                                            <div class="d-flex justify-content-center align-items-center" style="gap: 8px;">
+                                                <a href="{{ route('customer.order.pay', $baseCode) }}" class="btn-bayar-table shadow-sm">
+                                                    <i class="fas fa-credit-card me-1"></i> Bayar
+                                                </a>
+                                                
+                                                <form action="{{ route('customer.order.cancel', $baseCode) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?')">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <button type="submit" class="btn-batal-table shadow-sm">
+                                                        <i class="fas fa-times me-1"></i> Batal
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @elseif($status == 'cancelled')
+                                            <span class="badge bg-danger px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                                                <i class="fas fa-times-circle me-1"></i> DIBATALKAN
+                                            </span>
                                         @else
-                                            <span class="text-muted small"><i class="fas fa-minus"></i></span>
+                                            <span class="badge bg-success px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                                                <i class="fas fa-check-double me-1"></i> DIBAYAR
+                                            </span>
                                         @endif
                                     </td>
                                 </tr>

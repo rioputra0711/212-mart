@@ -114,6 +114,13 @@
                     </a>
                 </li>
 
+                <li class="nav-item">
+    <a href="{{ route('admin.pos') }}" class="nav-link">
+        <i class="fas fa-cash-register nav-icon"></i>
+        <p>Kasir (POS)</p>
+    </a>
+</li>
+
                 <li class="nav-header">PENGGUNA</li>
 
                 <li class="nav-item">

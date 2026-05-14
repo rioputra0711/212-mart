@@ -2,203 +2,247 @@
 
 @section('content')
 <style>
-    /* TEMA SAGE GREEN - KONFIGURASI WARNA */
+    /* TEMA 212 MART - MERAH & BIRU */
     :root {
-        --bg-body: #F9FBF7;         /* Latar belakang halaman yang sangat muda */
-        --primary-sage: #6E9075;    /* Hijau Sage Utama */
-        --primary-dark: #374A50;    /* Aksen Gelap */
-        --accent-gold: #D4AF37;     /* Aksen Emas untuk Harga (opsional) */
-        --text-main: #2C3E50;       /* Warna teks utama */
+        --mart-blue: #001A9E; /* Biru Logo 212 */
+        --mart-red: #E60000;  /* Merah Logo 212 */
+        --bg-body: #F4F6F9;
+        --text-dark: #333333;
+        --text-muted: #777777;
     }
 
     body {
         background-color: var(--bg-body);
-        font-family: 'Nunito', sans-serif; /* Pastikan font ini ada, atau fallback ke sans-serif */
+        font-family: 'Nunito', sans-serif; 
     }
 
     /* TYPOGRAPHY */
-    h3.page-title {
-        color: var(--primary-dark);
-        font-weight: 700;
-        letter-spacing: 0.5px;
+    .section-title {
+        color: var(--mart-blue);
+        font-weight: 800;
+        font-size: 1.5rem;
         position: relative;
         display: inline-block;
         margin-bottom: 30px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
     }
     
-    h3.page-title::after {
+    .section-title::after {
         content: '';
         display: block;
-        width: 60px;
-        height: 3px;
-        background-color: var(--primary-sage);
+        width: 50%;
+        height: 4px;
+        background-color: var(--mart-red); /* Garis bawah merah */
         margin-top: 8px;
         border-radius: 2px;
     }
 
     /* PRODUCT CARD STYLING */
     .card-product {
-        border: none;
-        border-radius: 15px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
         background: #fff;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
         transition: all 0.3s ease;
         overflow: hidden;
         height: 100%;
+        position: relative;
     }
 
     .card-product:hover {
         transform: translateY(-5px);
-        box-shadow: 0 15px 30px rgba(110, 144, 117, 0.2);
+        box-shadow: 0 10px 20px rgba(0, 26, 158, 0.12); /* Bayangan biru halus */
+        border-color: var(--mart-blue);
     }
 
     .card-img-wrapper {
         position: relative;
-        overflow: hidden;
-        height: 220px;
+        padding: 15px;
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #ffffff;
     }
 
     .card-img-top {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.5s ease;
+        max-height: 100%;
+        max-width: 100%;
+        object-fit: contain;
+        transition: transform 0.4s ease;
     }
 
     .card-product:hover .card-img-top {
-        transform: scale(1.05);
+        transform: scale(1.08);
+    }
+
+    /* Kategori Tag di atas gambar */
+    .product-category-tag {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background-color: var(--mart-red);
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 6px;
+        z-index: 2;
+        box-shadow: 0 2px 4px rgba(230, 0, 0, 0.3);
     }
 
     .card-body {
-        padding: 20px;
+        padding: 15px 20px 20px;
+        display: flex;
+        flex-direction: column;
     }
 
     .product-title {
-        font-size: 1.1rem;
+        font-size: 1.05rem;
         font-weight: 700;
-        color: var(--text-main);
-        margin-bottom: 5px;
-        text-transform: capitalize;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+        line-height: 1.4;
+        height: 42px; /* Batas 2 baris */
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
     }
 
-    .product-category {
-        font-size: 0.85rem;
-        color: #8898aa;
-        display: inline-block;
-        background: #f1f3f5;
-        padding: 4px 10px;
-        border-radius: 20px;
-        margin-bottom: 10px;
+    .card-product:hover .product-title {
+        color: var(--mart-blue);
     }
 
     .product-price {
-        color: var(--primary-sage);
+        color: var(--mart-red);
         font-weight: 800;
-        font-size: 1.2rem;
+        font-size: 1.25rem;
         margin-bottom: 15px;
     }
 
-    /* TOMBOL CUSTOM */
-    .btn-sage {
-        background-color: var(--primary-sage);
+    /* TOMBOL KARTU (BIRU) */
+    .btn-mart-blue {
+        background-color: var(--mart-blue);
         color: white;
         border: none;
-        border-radius: 10px;
-        padding: 10px 20px;
-        font-weight: 600;
+        border-radius: 8px;
+        padding: 10px;
+        font-weight: 700;
         transition: all 0.3s ease;
+        width: 100%;
     }
 
-    .btn-sage:hover {
-        background-color: var(--primary-dark);
+    .btn-mart-blue:hover {
+        background-color: var(--mart-red); /* Hover berubah jadi merah */
+        color: white;
+    }
+
+    /* TOMBOL AKSI UTAMA MODAL (MERAH) */
+    .btn-mart-red {
+        background-color: var(--mart-red);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 12px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        box-shadow: 0 4px 10px rgba(230, 0, 0, 0.2);
+    }
+
+    .btn-mart-red:hover {
+        background-color: var(--mart-blue);
         color: white;
         transform: translateY(-2px);
     }
     
-    .btn-sage:disabled {
-        background-color: #bdc3c7;
+    .btn-mart-red:disabled {
+        background-color: #cccccc;
+        box-shadow: none;
         transform: none;
     }
 
     /* MODAL STYLING */
     .modal-content {
         border: none;
-        border-radius: 20px;
+        border-radius: 16px;
         overflow: hidden;
     }
 
     .modal-header {
-        background-color: var(--primary-sage);
+        background-color: var(--mart-blue); /* Header Modal Biru */
         color: white;
         border-bottom: none;
-        padding: 20px 30px;
+        padding: 15px 25px;
     }
 
-    .modal-title {
-        font-weight: 700;
-    }
-
-    .btn-close {
-        filter: invert(1) grayscale(100%) brightness(200%);
-    }
+    .modal-title { font-weight: 700; }
+    .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
 
     .modal-body h3 {
-        color: var(--primary-dark);
-        font-weight: 700;
+        color: var(--text-dark);
+        font-weight: 800;
+        font-size: 1.4rem;
+    }
+
+    .modal-price {
+        color: var(--mart-red);
+        font-weight: 900;
+        font-size: 2rem;
     }
 
     .alert-custom-info {
         background-color: #e8f0fe;
-        border-left: 4px solid var(--primary-sage);
-        color: var(--primary-dark);
+        border-left: 4px solid var(--mart-blue);
+        color: var(--mart-blue);
+        border-radius: 8px;
     }
 </style>
 
-<div class="container mt-5 mb-5">
+<div class="container mt-4 mb-5">
     
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert" style="border-radius: 10px;">
             <i class="fas fa-check-circle me-2"></i> {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="filter: none;"></button>
         </div>
     @endif
 
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert" style="border-radius: 10px;">
             <i class="fas fa-exclamation-circle me-2"></i> {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="filter: none;"></button>
         </div>
     @endif
 
-    <div class="d-flex justify-content-between align-items-center mb-5">
-        <h3 class="page-title">Daftar Produk</h3>
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+        <h3 class="section-title">Produk Rekomendasi</h3>
     </div>
     
-    <div class="row">
+    <div class="row g-4">
         @foreach($products as $product)
-            <div class="col-md-6 col-lg-3 mb-4">
-                <div class="card card-product h-100">
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card card-product">
+                    
+                    <span class="product-category-tag">
+                        {{ $product->category->category_name }}
+                    </span>
+
                     <div class="card-img-wrapper">
                         <img src="{{ asset('storage/'.$product->product_image) }}" class="card-img-top" alt="{{ $product->product_name }}">
                     </div>
                     
-                    <div class="card-body d-flex flex-column">
-                        <div>
-                            <span class="product-category">
-                                <i class="fas fa-tag me-1"></i> {{ $product->category->category_name }}
-                            </span>
-                        </div>
-
-                        <h5 class="product-title">{{ $product->product_name }}</h5>
+                    <div class="card-body">
+                        <div class="product-title">{{ $product->product_name }}</div>
                         
                         <div class="product-price">
                             Rp {{ number_format($product->price, 0, ',', '.') }}
                         </div>
 
-                        <button class="btn btn-sage w-100 mt-auto shadow-sm" 
-                                data-bs-toggle="modal" 
-                                data-bs-target="#modalDetail{{ $product->product_code }}">
-                            <i class="fas fa-shopping-bag me-2"></i> Detail & Pesan
+                        <button class="btn-mart-blue mt-auto" data-bs-toggle="modal" data-bs-target="#modalDetail{{ $product->product_code }}">
+                            <i class="fas fa-shopping-basket me-2"></i> Beli
                         </button>
                     </div>
                 </div>
@@ -213,99 +257,81 @@
                         </div>
                         <div class="modal-body p-4 p-lg-5">
                             <div class="row g-4">
-                                <div class="col-md-6">
-                                    <img src="{{ asset('storage/'.$product->product_image) }}" class="img-fluid rounded-3 w-100 shadow-sm mb-4" style="max-height: 400px; object-fit: cover;">
+                                
+                                <div class="col-md-6 text-center text-md-start">
+                                    <div class="bg-white p-3 rounded-3 border shadow-sm mb-4 text-center">
+                                        <img src="{{ asset('storage/'.$product->product_image) }}" class="img-fluid" style="max-height: 350px; object-fit: contain;">
+                                    </div>
                                     
                                     <h3>{{ $product->product_name }}</h3>
-                                    <h2 class="text-success fw-bold mb-3">Rp {{ number_format($product->price, 0, ',', '.') }}</h2>
+                                    <div class="modal-price mb-3">Rp {{ number_format($product->price, 0, ',', '.') }}</div>
                                     
-                                    <div class="mb-3">
-                                        <span class="badge bg-success rounded-pill px-3 py-2">
-                                            <i class="fas fa-check-circle me-1"></i> Stok: {{ $product->stock }}
+                                    <div class="mb-4">
+                                        <span class="badge rounded-pill px-3 py-2" style="background-color: var(--mart-blue); font-size: 0.85rem;">
+                                            <i class="fas fa-check-circle me-1"></i> Sisa Stok: {{ $product->stock }}
                                         </span>
                                     </div>
                                     
-                                    <hr class="my-4">
-                                    
-                                    <h6 class="fw-bold text-uppercase text-muted mb-2" style="font-size: 0.8rem; letter-spacing: 1px;">Deskripsi</h6>
-                                    <p class="text-muted" style="white-space: pre-line; line-height: 1.6;">{{ $product->product_description }}</p>
+                                    <h6 class="fw-bold text-uppercase mb-2" style="color: var(--mart-blue); font-size: 0.85rem;">Deskripsi Produk</h6>
+                                    <p class="text-muted" style="white-space: pre-line; line-height: 1.6; font-size: 0.95rem;">{{ $product->product_description }}</p>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <div class="card border-0 bg-light rounded-3 h-100">
+                                    <div class="card border border-light bg-light rounded-4 h-100 shadow-sm">
                                         <div class="card-body p-4">
-                                            <h5 class="card-title mb-4 fw-bold text-dark border-bottom pb-3">
-                                                <i class="fas fa-clipboard-list me-2"></i> Konfirmasi Pesanan
+                                            <h5 class="card-title mb-4 fw-bold pb-3" style="color: var(--mart-blue); border-bottom: 2px dashed #dee2e6;">
+                                                <i class="fas fa-clipboard-check me-2"></i> Konfirmasi Pesanan
                                             </h5>
                                             
                                             @auth
                                                 @if(Auth::user()->address && Auth::user()->phone)
                                                     
-                                                    <div class="alert alert-custom-info py-3 mb-4 rounded-3">
-                                                        <div class="d-flex">
-                                                            <div class="me-3">
-                                                                <i class="fas fa-map-marker-alt fa-lg mt-1"></i>
-                                                            </div>
+                                                    <div class="alert alert-custom-info py-3 mb-4">
+                                                        <div class="d-flex align-items-center">
+                                                            <i class="fas fa-map-marker-alt fa-2x me-3"></i>
                                                             <div>
-                                                                <small class="fw-bold text-uppercase d-block mb-1">Dikirim ke:</small>
+                                                                <small class="fw-bold text-uppercase d-block mb-1">Alamat Pengiriman:</small>
                                                                 <span class="d-block fw-bold text-dark">{{ Auth::user()->name }} ({{ Auth::user()->phone }})</span>
                                                                 <small class="text-muted">{{ Auth::user()->address }}</small>
                                                             </div>
                                                         </div>
                                                     </div>
 
-                                                    <form action="{{ route('order.store') }}" method="POST">
-                                                        @csrf
-                                                        <input type="hidden" name="product_code" value="{{ $product->product_code }}">
-                                                        
-                                                        <div class="mb-3">
-                                                            <label class="form-label fw-bold small text-muted text-uppercase">Jumlah</label>
-                                                            <input type="number" name="total_item" class="form-control form-control-lg border-0 shadow-sm" min="1" max="{{ $product->stock }}" required value="1">
-                                                        </div>
-                                                        
-                                                        <div class="mb-4">
-                                                            <label class="form-label fw-bold small text-muted text-uppercase">Catatan (Opsional)</label>
-                                                            <textarea name="notes" class="form-control border-0 shadow-sm" rows="3" placeholder="Warna, Ukuran, dll..."></textarea>
-                                                        </div>
+                                                    <div>
 
-                                                        <div class="d-grid gap-2">
-                                                            <button type="submit" class="btn btn-sage btn-lg py-3" {{ $product->stock < 1 ? 'disabled' : '' }}>
-                                                                {{ $product->stock < 1 ? 'Stok Habis' : 'BELI SEKARANG' }} <i class="fas fa-arrow-right ms-2"></i>
-                                                            </button>
-                                                        </div>
-                                                        <small class="text-muted text-center d-block mt-3" style="font-size: 0.8rem;">
-                                                            *Pastikan alamat profil Anda sudah benar.
-                                                        </small>
-                                                    </form>
+    <div class="mt-5">
+        <button type="button" class="btn-mart-red" 
+            onclick="addToWebCart(
+                '{{ $product->product_code }}', 
+                '{{ addslashes($product->product_name) }}', 
+                {{ $product->price }}, 
+                {{ $product->stock }}, 
+                '{{ asset('storage/'.$product->product_image) }}'
+            )" 
+            {{ $product->stock < 1 ? 'disabled' : '' }}>
+            <i class="fas fa-cart-plus me-2"></i> {{ $product->stock < 1 ? 'MAAF, STOK HABIS' : 'TAMBAH KE KERANJANG' }}
+        </button>
+    </div>
+</div>
 
                                                 @else
                                                     <div class="text-center py-5">
-                                                        <div class="mb-3">
-                                                            <span class="fa-stack fa-2x">
-                                                                <i class="fas fa-circle fa-stack-2x text-warning opacity-25"></i>
-                                                                <i class="fas fa-map-marker-alt fa-stack-1x text-warning"></i>
-                                                            </span>
-                                                        </div>
-                                                        <h5 class="fw-bold text-dark">Alamat Belum Lengkap!</h5>
-                                                        <p class="text-muted mb-4 px-3">Untuk memproses pesanan, kami memerlukan alamat pengiriman dan nomor telepon Anda.</p>
-                                                        <a href="{{ route('customer.profile') }}" class="btn btn-warning w-75 rounded-pill fw-bold shadow-sm">
-                                                            Lengkapi Profil <i class="fas fa-user-edit ms-2"></i>
+                                                        <i class="fas fa-map-marked-alt fa-3x text-warning mb-3"></i>
+                                                        <h5 class="fw-bold text-dark">Data Pengiriman Belum Lengkap</h5>
+                                                        <p class="text-muted mb-4">Mohon lengkapi alamat dan nomor telepon Anda terlebih dahulu agar kami dapat memproses pesanan.</p>
+                                                        <a href="{{ route('customer.profile') }}" class="btn btn-warning fw-bold px-4 py-2 rounded-pill shadow-sm">
+                                                            Lengkapi Profil Sekarang
                                                         </a>
                                                     </div>
                                                 @endif
 
                                             @else
                                                 <div class="text-center py-5">
-                                                    <div class="mb-3">
-                                                        <span class="fa-stack fa-2x">
-                                                            <i class="fas fa-circle fa-stack-2x text-secondary opacity-25"></i>
-                                                            <i class="fas fa-lock fa-stack-1x text-secondary"></i>
-                                                        </span>
-                                                    </div>
-                                                    <h5 class="fw-bold text-dark">Harap Login</h5>
-                                                    <p class="text-muted mb-4 px-3">Anda harus masuk untuk membeli item ini.</p>
-                                                    <a href="{{ route('login') }}" class="btn btn-sage w-75 rounded-pill fw-bold shadow-sm">
-                                                        Masuk / Daftar
+                                                    <i class="fas fa-user-lock fa-3x text-secondary opacity-50 mb-3"></i>
+                                                    <h5 class="fw-bold text-dark">Anda Belum Masuk</h5>
+                                                    <p class="text-muted mb-4">Silakan masuk (login) ke akun Anda untuk dapat melakukan pembelian produk ini.</p>
+                                                    <a href="{{ route('login') }}" class="btn-mart-blue text-decoration-none d-inline-block px-5">
+                                                        Masuk ke Akun
                                                     </a>
                                                 </div>
                                             @endauth
@@ -313,6 +339,7 @@
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
                         </div>
                     </div>

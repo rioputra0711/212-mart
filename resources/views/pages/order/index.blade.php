@@ -212,16 +212,21 @@
                                         @csrf
                                         @method('PUT')
                                         <select name="status" class="select-status w-100 
-                                            {{ $order->status == 'pending' ? 'status-pending' : '' }}
-                                            {{ $order->status == 'confirmed' ? 'status-confirmed' : '' }}
-                                            {{ $order->status == 'completed' ? 'status-completed' : '' }}
-                                            {{ $order->status == 'cancelled' ? 'status-cancelled' : '' }}" 
-                                            onchange="this.form.submit()">
-                                            <option value="pending" {{ $order->status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                            <option value="confirmed" {{ $order->status == 'confirmed' ? 'selected' : '' }}>Konfirmasi</option>
-                                            <option value="completed" {{ $order->status == 'completed' ? 'selected' : '' }}>Selesai</option>
-                                            <option value="cancelled" {{ $order->status == 'cancelled' ? 'selected' : '' }}>Batal</option>
-                                        </select>
+    {{ $order->status == 'pending' ? 'status-pending' : '' }}
+    {{ $order->status == 'confirmed' ? 'status-confirmed' : '' }}
+    {{ $order->status == 'completed' ? 'status-completed' : '' }}
+    {{ $order->status == 'cancelled' ? 'status-cancelled' : '' }}" 
+    onchange="this.form.submit()">
+    
+    @if($order->status == 'pending')
+        <option value="pending" selected>Pending (Belum Bayar)</option>
+        <option value="cancelled">Batalkan Pesanan</option>
+    @else
+        <option value="confirmed" {{ $order->status == 'confirmed' ? 'selected' : '' }}>Paid</option>
+        <option value="completed" {{ $order->status == 'completed' ? 'selected' : '' }}>Selesai (Barang Diterima)</option>
+        <option value="cancelled" {{ $order->status == 'cancelled' ? 'selected' : '' }}>Batalkan Pesanan</option>
+    @endif
+</select>
                                     </form>
                                     <div class="text-center mt-2">
                                         <small class="text-uppercase font-weight-bold" style="font-size: 0.65rem; opacity: 0.6;">Otomatis Simpan</small>

@@ -76,18 +76,19 @@
                 
                 <div class="payment-body">
                     <div class="text-center mb-4">
-                        <h5 class="text-muted mb-1">Total Tagihan</h5>
+                        <h5 class="text-muted mb-1">Total Tagihan Keranjang</h5>
                         <h1 class="fw-bold text-success">Rp {{ number_format($order->total_price, 0, ',', '.') }}</h1>
                     </div>
 
                     <div class="order-detail-box">
                         <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Kode Pesanan</span>
+                            <span class="text-muted">Kode Transaksi</span>
                             <span class="fw-bold text-dark">{{ $order->order_code }}</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Produk</span>
-                            <span class="fw-bold text-dark text-end">{{ $order->product->product_name ?? 'Produk' }} ({{ $order->total_item }}x)</span>
+                            <span class="text-muted">Isi Keranjang</span>
+                            {{-- Diubah agar menampilkan total barang gabungan, bukan 1 nama produk --}}
+                            <span class="fw-bold text-dark text-end">{{ $order->total_item }} Barang (Gabungan)</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Pemesan</span>
@@ -96,7 +97,7 @@
                     </div>
 
                     <p class="text-center text-muted small mb-4">
-                        Silakan klik tombol di bawah ini untuk memilih metode pembayaran (Transfer Bank, e-Wallet, GoPay, dll).
+                        Silakan klik tombol di bawah ini untuk memilih metode pembayaran (Transfer Bank, e-Wallet, QRIS, dll).
                     </p>
 
                     <button id="pay-button" class="btn-pay-now">
@@ -122,21 +123,19 @@
 <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
 <script type="text/javascript">
     document.getElementById('pay-button').onclick = function(){
-        // SnapToken dari fungsi pay() di OrderController
         window.snap.pay('{{ $snapToken }}', {
             onSuccess: function(result){
-                alert("Pembayaran Berhasil!"); 
-                window.location.href = "{{ route('customer.history') }}";
+                // REDIRECT KE ROUTE SUCCESS UNTUK UBAH STATUS OTOMATIS MENGGUNAKAN ROUTE HELPER
+                window.location.href = "{{ route('customer.payment.success', $order->order_code) }}";
             },
             onPending: function(result){
-                alert("Menunggu pembayaran Anda.");
+                alert("Menunggu pembayaran Anda diselesaikan.");
                 window.location.href = "{{ route('customer.history') }}";
             },
             onError: function(result){
                 alert("Pembayaran gagal atau dibatalkan!");
             },
             onClose: function(){
-                // Hanya log atau abaikan jika user menutup popup
                 console.log('User closed the popup without finishing the payment');
             }
         });
