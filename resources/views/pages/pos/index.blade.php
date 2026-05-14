@@ -1,4 +1,4 @@
-@extends('layouts.app') {{-- Sesuaikan dengan layout admin Anda --}}
+@extends('layouts.app')
 
 @section('content')
 <style>
@@ -25,6 +25,17 @@
         padding-bottom: 10px;
         margin-bottom: 10px;
     }
+    .cash-input-box {
+        font-size: 2rem;
+        font-weight: bold;
+        text-align: right;
+        color: #198754;
+        border: 2px solid #198754;
+    }
+    .cash-input-box:focus {
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.25);
+        border-color: #198754;
+    }
 </style>
 
 <div class="container-fluid">
@@ -39,7 +50,7 @@
                     <div class="row g-3">
                         @foreach($products as $product)
                             <div class="col-md-3 col-sm-4">
-                                <div class="card pos-product-card h-100" 
+                                <div class="card pos-product-card h-100"
                                      onclick="addToCart('{{ $product->product_code }}', '{{ $product->product_name }}', {{ $product->price }}, {{ $product->stock }})">
                                     <img src="{{ asset('storage/'.$product->product_image) }}" class="card-img-top p-2" style="height: 100px; object-fit: contain;">
                                     <div class="card-body p-2 text-center border-top">
@@ -73,8 +84,7 @@
                         <h5 class="fw-bold">Total Tagihan</h5>
                         <h4 class="fw-bold text-danger" id="total-price">Rp 0</h4>
                     </div>
-                    
-                    <!-- PILIHAN PEMBAYARAN KASIR -->
+
                     <div class="row g-2">
                         <div class="col-6">
                             <button class="btn btn-success w-100 fw-bold shadow-sm py-2" id="btn-cash" onclick="processCheckout('cash')" disabled>
@@ -83,7 +93,7 @@
                         </div>
                         <div class="col-6">
                             <button class="btn btn-primary w-100 fw-bold shadow-sm py-2" id="btn-gateway" onclick="processCheckout('gateway')" disabled>
-                                <i class="fas fa-qrcode d-block mb-1 fa-lg"></i> QRIS / PAY
+                                <i class="fas fa-qrcode d-block mb-1 fa-lg"></i> CASHLESS
                             </button>
                         </div>
                     </div>
@@ -97,16 +107,54 @@
     </div>
 </div>
 
-<!-- SCRIPT MIDTRANS UNTUK GATEWAY (Wajib Ada) -->
+<!-- MODAL PEMBAYARAN TUNAI -->
+<div class="modal fade" id="cashModal" tabindex="-1" aria-labelledby="cashModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold" id="cashModalLabel"><i class="fas fa-money-bill-wave me-2"></i> Pembayaran Tunai</h5>
+            </div>
+            <div class="modal-body p-4">
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted fw-bold">Total Tagihan:</span>
+                    <h4 class="fw-bold text-danger mb-0" id="modal-total-tagihan">Rp 0</h4>
+                </div>
+
+                <hr class="mb-4">
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-dark">Uang Diterima (Rp)</label>
+                    <input type="number" class="form-control form-control-lg cash-input-box" id="input-uang-pas" placeholder="0" onkeyup="calculateChange()" onchange="calculateChange()">
+                </div>
+
+                <div class="p-3 rounded bg-light border">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted fw-bold">Kembalian:</span>
+                        <h3 class="fw-bold mb-0 text-success" id="modal-kembalian">Rp 0</h3>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer bg-light border-top-0">
+                <button type="button" class="btn btn-success w-100 fw-bold" id="btn-confirm-cash" onclick="executeCheckout('cash')" disabled>
+                    <i class="fas fa-check-circle me-1"></i> Bayar & Selesaikan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPT MIDTRANS -->
 <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ env('MIDTRANS_CLIENT_KEY') }}"></script>
 
 <script>
     let cart = [];
+    let cartTotalAmount = 0;
 
-    // Fungsi menambah barang ke keranjang
     function addToCart(code, name, price, maxStock) {
         let existingItem = cart.find(item => item.product_code === code);
-        
+
         if (existingItem) {
             if (existingItem.qty < maxStock) {
                 existingItem.qty += 1;
@@ -125,7 +173,6 @@
         renderCart();
     }
 
-    // Fungsi menampilkan UI keranjang
     function renderCart() {
         let cartHtml = '';
         let total = 0;
@@ -160,6 +207,7 @@
             document.getElementById('btn-gateway').disabled = false;
         }
 
+        cartTotalAmount = total;
         document.getElementById('cart-items').innerHTML = cartHtml;
         document.getElementById('total-price').innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
     }
@@ -167,7 +215,7 @@
     function changeQty(index, amount) {
         let item = cart[index];
         let newQty = item.qty + amount;
-        
+
         if (newQty > 0 && newQty <= item.maxStock) {
             item.qty = newQty;
         } else if (newQty > item.maxStock) {
@@ -182,21 +230,64 @@
     }
 
     function clearCart() {
-        if(confirm('Yakin ingin mengosongkan keranjang?')) {
+        if (confirm('Yakin ingin mengosongkan keranjang?')) {
             cart = [];
             renderCart();
         }
     }
 
-    // Fungsi untuk mengirim data ke Laravel sesuai metode
+    function calculateChange() {
+        let uangDiterima = parseInt(document.getElementById('input-uang-pas').value) || 0;
+        let kembalian = uangDiterima - cartTotalAmount;
+
+        let displayKembalian = document.getElementById('modal-kembalian');
+        let btnConfirm = document.getElementById('btn-confirm-cash');
+
+        if (kembalian >= 0 && uangDiterima > 0) {
+            displayKembalian.innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(kembalian);
+            displayKembalian.classList.remove('text-danger');
+            displayKembalian.classList.add('text-success');
+            btnConfirm.disabled = false;
+        } else {
+            displayKembalian.innerText = 'Uang Kurang!';
+            displayKembalian.classList.remove('text-success');
+            displayKembalian.classList.add('text-danger');
+            btnConfirm.disabled = true;
+        }
+    }
+
     function processCheckout(method) {
         if (cart.length === 0) return;
-        
+
+        if (method === 'cash') {
+            var cashModal = new bootstrap.Modal(document.getElementById('cashModal'));
+            document.getElementById('modal-total-tagihan').innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(cartTotalAmount);
+            document.getElementById('input-uang-pas').value = '';
+            document.getElementById('modal-kembalian').innerText = 'Rp 0';
+            document.getElementById('modal-kembalian').classList.remove('text-danger');
+            document.getElementById('modal-kembalian').classList.add('text-success');
+            document.getElementById('btn-confirm-cash').disabled = true;
+
+            cashModal.show();
+
+            document.getElementById('cashModal').addEventListener('shown.bs.modal', function () {
+                document.getElementById('input-uang-pas').focus();
+            }, { once: true });
+
+        } else {
+            executeCheckout('gateway');
+        }
+    }
+
+    function executeCheckout(method) {
         let btnCash = document.getElementById('btn-cash');
         let btnGateway = document.getElementById('btn-gateway');
-        
+        let btnConfirmCash = document.getElementById('btn-confirm-cash');
+
         btnCash.disabled = true;
         btnGateway.disabled = true;
+        btnConfirmCash.disabled = true;
+        btnConfirmCash.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Proses...';
 
         fetch('{{ route("admin.pos.checkout") }}', {
             method: 'POST',
@@ -209,11 +300,9 @@
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                // LOGIKA JIKA PILIH QRIS / GATEWAY
                 if (data.is_gateway) {
                     window.snap.pay(data.snap_token, {
-                        onSuccess: function(result){
-                            // BERITAHU BACKEND PEMBAYARAN SUKSES
+                        onSuccess: function(result) {
                             fetch('{{ route("admin.pos.success") }}', {
                                 method: 'POST',
                                 headers: {
@@ -225,40 +314,40 @@
                             .then(response => response.json())
                             .then(res => {
                                 alert("Pembayaran Cashless Berhasil! Status telah diselesaikan.");
-                                window.location.reload(); 
+                                window.location.reload();
                             });
                         },
-                        onPending: function(result){
+                        onPending: function(result) {
                             alert("Menunggu pembayaran diselesaikan.");
                             window.location.reload();
                         },
-                        onError: function(result){
+                        onError: function(result) {
                             alert("Pembayaran Gagal/Batal!");
                             btnCash.disabled = false;
                             btnGateway.disabled = false;
                         },
-                        onClose: function(){
+                        onClose: function() {
                             alert("Popup ditutup. Pembayaran berstatus Pending.");
                             window.location.reload();
                         }
                     });
-                } 
-                // LOGIKA JIKA PILIH CASH TUNAI
-                else {
-                    alert(data.message); 
-                    window.location.reload(); 
+                } else {
+                    let kembalian = document.getElementById('modal-kembalian').innerText;
+                    alert("Transaksi Tunai Berhasil!\n\nJangan lupa berikan kembalian: " + kembalian);
+                    window.location.reload();
                 }
             } else {
                 alert('Gagal: ' + data.message);
                 btnCash.disabled = false;
                 btnGateway.disabled = false;
+                btnConfirmCash.disabled = false;
+                btnConfirmCash.innerHTML = '<i class="fas fa-check-circle me-1"></i> Bayar & Selesaikan';
             }
         })
         .catch(error => {
             console.error('Error:', error);
             alert('Terjadi kesalahan pada sistem.');
-            btnCash.disabled = false;
-            btnGateway.disabled = false;
+            window.location.reload();
         });
     }
 </script>

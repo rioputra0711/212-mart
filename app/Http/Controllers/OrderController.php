@@ -14,28 +14,21 @@ class OrderController extends Controller
     // ==========================================
 
     /**
-     * Menampilkan Halaman Pesanan Online Saja
+     * Menampilkan Halaman Semua Pesanan (Online & Offline/POS)
      */
     public function index() 
     { 
-        // Mengambil pesanan yang BUKAN dari Kasir
-        $orders = Order::with('product')
-            ->where(function($query) {
-                $query->whereNull('notes')
-                      ->orWhere('notes', 'not like', '%Kasir%');
-            })
-            ->latest()
-            ->get(); 
+        // Mengambil SEMUA pesanan tanpa difilter, langsung diurutkan dari yang terbaru
+        $orders = Order::with('product')->latest()->get(); 
 
         return view('pages.order.index', compact('orders')); 
     } 
 
     /**
-     * Menampilkan Halaman Riwayat Transaksi Kasir Offline
+     * Menampilkan Halaman Riwayat Transaksi Kasir Offline (Opsional jika masih butuh halaman terpisah)
      */
     public function indexOffline() 
     { 
-        // Mengambil HANYA pesanan dari Kasir
         $orders = Order::with('product')
             ->where('notes', 'like', '%Kasir%')
             ->latest()
@@ -45,7 +38,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Update status pesanan oleh Admin
+     * Update status pesanan oleh Admin (Massal per keranjang/struk)
      */
     public function updateStatus(Request $request, $order_code)
     {
@@ -53,25 +46,36 @@ class OrderController extends Controller
             'status' => 'required|in:pending,confirmed,completed,cancelled'
         ]);
 
-        $order = Order::findOrFail($order_code);
-        $order->update(['status' => $request->status]);
+        // Ambil Kode Induk dengan aman
+        $parts = explode('-', $order_code);
+        $baseCode = $parts[0] . '-' . $parts[1];
 
-        return redirect()->back()->with('success', 'Status pesanan ' . $order_code . ' diperbarui!');
+        // Update semua produk di dalam satu keranjang
+        Order::where('order_code', 'like', $baseCode . '%')
+             ->update(['status' => $request->status]);
+
+        return redirect()->back()->with('success', 'Status pesanan ' . $baseCode . ' diperbarui!');
     }
  
+    /**
+     * Hapus pesanan oleh Admin (Massal per keranjang/struk)
+     */
     public function destroy(string $id) 
     { 
-        Order::where('order_code', $id)->delete(); 
-        return redirect()->back()->with('success', 'Data pesanan dihapus!');
+        // Ambil Kode Induk dengan aman
+        $parts = explode('-', $id);
+        $baseCode = $parts[0] . '-' . $parts[1];
+
+        // Hapus semua produk di dalam satu keranjang
+        Order::where('order_code', 'like', $baseCode . '%')->delete(); 
+
+        return redirect()->back()->with('success', 'Data pesanan ' . $baseCode . ' berhasil dihapus!');
     } 
 
     // ==========================================
     // AREA CUSTOMER (MIDTRANS & CART)
     // ==========================================
 
-    /**
-     * Proses Checkout dari Keranjang Belanja Web
-     */
     public function storeCart(Request $request)
     {
         $cart = $request->cart;
@@ -83,7 +87,7 @@ class OrderController extends Controller
 
         \Illuminate\Support\Facades\DB::beginTransaction();
         try {
-            $orderCodeBase = 'WEB-' . time(); // KODE INDUK UNTUK SATU KERANJANG
+            $orderCodeBase = 'WEB-' . time(); 
             
             foreach ($cart as $index => $item) {
                 $product = \App\Models\Product::where('product_code', $item['product_code'])->firstOrFail();
@@ -92,10 +96,8 @@ class OrderController extends Controller
                     throw new \Exception("Stok {$product->product_name} tidak mencukupi!");
                 }
 
-                // Potong stok
                 $product->decrement('stock', $item['qty']);
 
-                // Simpan Pesanan (Diberi akhiran -0, -1, dst)
                 Order::create([
                     'order_code'   => $orderCodeBase . '-' . $index,
                     'user_id'      => \Illuminate\Support\Facades\Auth::id(),
@@ -112,7 +114,6 @@ class OrderController extends Controller
 
             \Illuminate\Support\Facades\DB::commit();
 
-            // REDIRECT MENGGUNAKAN KODE INDUK (Tanpa akhiran -0) AGAR SEMUA BARANG DITAGIH!
             return response()->json([
                 'success' => true,
                 'redirect_url' => route('customer.order.pay', $orderCodeBase) 
@@ -124,16 +125,11 @@ class OrderController extends Controller
         }
     }
 
-    /**
-     * Menampilkan halaman pembayaran untuk Customer (Menjumlahkan semua keranjang)
-     */
     public function pay($order_code)
     {
-        // 1. CARA AMAN MENGAMBIL KODE INDUK (Memastikan timestamp tidak ikut terpotong)
         $parts = explode('-', $order_code);
-        $baseCode = $parts[0] . '-' . $parts[1]; // Hasil: WEB-1778749747
+        $baseCode = $parts[0] . '-' . $parts[1]; 
         
-        // 2. Tarik SEMUA barang yang dibeli bersamaan di keranjang tersebut
         $orders = Order::where('order_code', 'like', $baseCode . '%')->get();
 
         if ($orders->isEmpty()) {
@@ -142,23 +138,19 @@ class OrderController extends Controller
 
         $firstOrder = $orders->first();
 
-        // 3. Jika sudah punya token untuk grup ini, pakai yang lama
         if ($firstOrder->snap_token) {
             $snapToken = $firstOrder->snap_token;
-        } 
-        // 4. Jika belum, minta ke Midtrans dengan TOTAL HARGA SELURUH KERANJANG
-        else {
+        } else {
             Config::$serverKey = env('MIDTRANS_SERVER_KEY');
             Config::$isProduction = env('MIDTRANS_IS_PRODUCTION', false);
             Config::$isSanitized = true;
             Config::$is3ds = true;
 
-            // JUMLAHKAN SEMUA HARGA BARANG DI KERANJANG
             $totalGross = $orders->sum('total_price');
 
             $params = array(
                 'transaction_details' => array(
-                    'order_id' => $baseCode, // Gunakan Kode Induk ke Midtrans secara aman
+                    'order_id' => $baseCode, 
                     'gross_amount' => $totalGross, 
                 ),
                 'customer_details' => array(
@@ -169,27 +161,22 @@ class OrderController extends Controller
             );
 
             $snapToken = Snap::getSnapToken($params);
-            
-            // Simpan token ke semua barang di keranjang ini
             Order::where('order_code', 'like', $baseCode . '%')->update(['snap_token' => $snapToken]);
         }
 
-        // Trik agar tampilan pay.blade.php tidak error: Kita buat objek $order gabungan
         $order = $firstOrder;
-        $order->total_price = $orders->sum('total_price'); // Total gabungan
-        $order->order_code = $baseCode; // Kode induk
-        $order->total_item = $orders->sum('total_item'); // Total kuantitas gabungan
+        $order->total_price = $orders->sum('total_price'); 
+        $order->order_code = $baseCode; 
+        $order->total_item = $orders->sum('total_item'); 
 
         return view('pages.order.pay', compact('order', 'snapToken'));
     }
 
     public function paymentSuccess($order_code)
     {
-        // CARA AMAN MENGAMBIL KODE INDUK
         $parts = explode('-', $order_code);
         $baseCode = $parts[0] . '-' . $parts[1];
 
-        // Ubah status SEMUA barang di keranjang ini menjadi confirmed
         Order::where('order_code', 'like', $baseCode . '%')
              ->where('status', 'pending')
              ->update(['status' => 'confirmed']);
@@ -199,11 +186,9 @@ class OrderController extends Controller
 
     public function cancel($order_code)
     {
-        // CARA AMAN MENGAMBIL KODE INDUK
         $parts = explode('-', $order_code);
         $baseCode = $parts[0] . '-' . $parts[1];
 
-        // Cari semua pesanan dalam satu keranjang yang sama
         $orders = Order::where('order_code', 'like', $baseCode . '%')
                       ->where('user_id', auth()->id())
                       ->where('status', 'pending')
@@ -212,8 +197,6 @@ class OrderController extends Controller
         if ($orders->isNotEmpty()) {
             foreach ($orders as $o) {
                 $o->update(['status' => 'cancelled']);
-                
-                // KEMBALIKAN STOK MASING-MASING PRODUK
                 if ($o->product) {
                     $o->product->increment('stock', $o->total_item);
                 }

@@ -81,6 +81,10 @@
         letter-spacing: 0.5px;
     }
 
+    .badge-pos {
+        background-color: var(--primary-sage);
+    }
+
     /* Status Dropdown Styling */
     .select-status {
         border-radius: 10px;
@@ -128,11 +132,24 @@
         margin-top: 5px;
         font-size: 0.8rem;
     }
+
+    .note-box-pos {
+        background-color: #e8f0fe;
+        border-left: 3px solid #1971c2;
+        color: #1864ab;
+    }
 </style>
+
+{{-- LOGIKA GROUPING KERANJANG & POS --}}
+@php
+    $groupedOrders = $orders->groupBy(function($order) {
+        return preg_replace('/-\d+$/', '', $order->order_code); // Mengambil Kode Induk
+    });
+@endphp
 
 <div class="content-header">
     <div class="container-fluid">
-        <h1 class="page-title">Data Pesanan Masuk</h1>
+        <h1 class="page-title">Semua Data Pesanan</h1>
     </div>
 </div>
 
@@ -150,7 +167,7 @@
 
         <div class="card card-sage-orders shadow-sm">
             <div class="card-header-sage d-flex justify-content-between align-items-center">
-                <h5><i class="fas fa-list-alt mr-2 text-sage"></i> Daftar Transaksi Terbaru</h5>
+                <h5><i class="fas fa-list-alt mr-2 text-sage"></i> Daftar Transaksi (Online & Offline)</h5>
             </div>
             
             <div class="card-body p-0">
@@ -168,65 +185,76 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($orders as $order)
+                            @forelse($groupedOrders as $baseCode => $group)
+                                @php
+                                    $firstOrder = $group->first();
+                                    $totalPrice = $group->sum('total_price');
+                                    // Mendeteksi apakah ini transaksi POS (Offline)
+                                    $isPos = str_contains($baseCode, 'POS');
+                                @endphp
                             <tr>
                                 <td>
-                                    <span class="badge-order-code">
-                                        {{ $order->order_code }}
+                                    <span class="badge-order-code {{ $isPos ? 'badge-pos' : '' }}">
+                                        @if($isPos) <i class="fas fa-cash-register me-1"></i> @else <i class="fas fa-globe me-1"></i> @endif
+                                        {{ $baseCode }}
                                     </span>
                                 </td>
 
                                 <td>
-                                    <div class="font-weight-bold">{{ $order->created_at->format('d M Y') }}</div>
-                                    <small class="text-muted"><i class="far fa-clock mr-1"></i> {{ $order->created_at->format('H:i') }} WIB</small>
+                                    <div class="font-weight-bold">{{ $firstOrder->created_at->format('d M Y') }}</div>
+                                    <small class="text-muted"><i class="far fa-clock mr-1"></i> {{ $firstOrder->created_at->format('H:i') }} WIB</small>
                                 </td>
 
                                 <td>
-                                    <div class="font-weight-bold text-dark">{{ $order->product->product_name ?? 'Produk Dihapus' }}</div>
-                                    <span class="badge badge-light border rounded-pill px-2">
-                                        {{ $order->total_item }} Unit
-                                    </span>
+                                    <ul class="list-unstyled mb-0 small">
+                                        @foreach($group as $item)
+                                        <li class="mb-1 border-bottom pb-1">
+                                            <div class="font-weight-bold text-dark">{{ $item->product->product_name ?? 'Produk Dihapus' }}</div>
+                                            <span class="text-muted">{{ $item->total_item }}x Rp {{ number_format($item->product->price ?? 0, 0, ',', '.') }}</span>
+                                        </li>
+                                        @endforeach
+                                    </ul>
                                 </td>
 
                                 <td>
-                                    <div class="font-weight-bold">{{ $order->name }}</div>
-                                    <div class="small mb-1"><i class="fab fa-whatsapp text-success mr-1"></i> {{ $order->user->phone ?? '-' }}</div>
-                                    <div class="text-muted small" title="{{ $order->address }}">
-                                        <i class="fas fa-map-marker-alt mr-1"></i> {{ Str::limit($order->address, 40) }}
+                                    <div class="font-weight-bold">{{ $firstOrder->name }}</div>
+                                    <div class="small mb-1"><i class="fab fa-whatsapp text-success mr-1"></i> {{ $firstOrder->user->phone ?? '-' }}</div>
+                                    <div class="text-muted small" title="{{ $firstOrder->address }}">
+                                        <i class="fas fa-map-marker-alt mr-1"></i> {{ Str::limit($firstOrder->address, 40) }}
                                     </div>
-                                    @if($order->notes)
-                                        <div class="note-box">
-                                            <i class="fas fa-sticky-note mr-1"></i> {{ $order->notes }}
+                                    @if($firstOrder->notes)
+                                        <div class="note-box {{ $isPos ? 'note-box-pos' : '' }}">
+                                            <i class="fas {{ $isPos ? 'fa-user-tie' : 'fa-sticky-note' }} mr-1"></i> {{ $firstOrder->notes }}
                                         </div>
                                     @endif
                                 </td>
 
                                 <td>
                                     <div class="text-success font-weight-bold" style="font-size: 1.1rem;">
-                                        Rp {{ number_format($order->total_price, 0, ',', '.') }}
+                                        Rp {{ number_format($totalPrice, 0, ',', '.') }}
                                     </div>
                                 </td>
 
                                 <td>
-                                    <form action="{{ route('order.status', $order->order_code) }}" method="POST">
+                                    <form action="{{ route('order.status', $baseCode) }}" method="POST">
                                         @csrf
                                         @method('PUT')
                                         <select name="status" class="select-status w-100 
-    {{ $order->status == 'pending' ? 'status-pending' : '' }}
-    {{ $order->status == 'confirmed' ? 'status-confirmed' : '' }}
-    {{ $order->status == 'completed' ? 'status-completed' : '' }}
-    {{ $order->status == 'cancelled' ? 'status-cancelled' : '' }}" 
-    onchange="this.form.submit()">
-    
-    @if($order->status == 'pending')
-        <option value="pending" selected>Pending (Belum Bayar)</option>
-        <option value="cancelled">Batalkan Pesanan</option>
-    @else
-        <option value="confirmed" {{ $order->status == 'confirmed' ? 'selected' : '' }}>Paid</option>
-        <option value="completed" {{ $order->status == 'completed' ? 'selected' : '' }}>Selesai (Barang Diterima)</option>
-        <option value="cancelled" {{ $order->status == 'cancelled' ? 'selected' : '' }}>Batalkan Pesanan</option>
-    @endif
-</select>
+                                            {{ $firstOrder->status == 'pending' ? 'status-pending' : '' }}
+                                            {{ $firstOrder->status == 'confirmed' ? 'status-confirmed' : '' }}
+                                            {{ $firstOrder->status == 'completed' ? 'status-completed' : '' }}
+                                            {{ $firstOrder->status == 'cancelled' ? 'status-cancelled' : '' }}" 
+                                            onchange="this.form.submit()">
+                                            
+                                            @if($firstOrder->status == 'pending')
+                                                <option value="pending" selected>Pending (Belum Bayar)</option>
+                                                <option value="cancelled">Batalkan Pesanan</option>
+                                            @else
+                                                <option value="confirmed" {{ $firstOrder->status == 'confirmed' ? 'selected' : '' }}>Paid</option>
+                                                <option value="completed" {{ $firstOrder->status == 'completed' ? 'selected' : '' }}>Selesai</option>
+                                                <option value="cancelled" {{ $firstOrder->status == 'cancelled' ? 'selected' : '' }}>Batalkan</option>
+                                            @endif
+                                        </select>
                                     </form>
                                     <div class="text-center mt-2">
                                         <small class="text-uppercase font-weight-bold" style="font-size: 0.65rem; opacity: 0.6;">Otomatis Simpan</small>
@@ -234,7 +262,7 @@
                                 </td>
 
                                 <td class="text-center">
-                                    <form action="{{ route('order.destroy', $order->order_code) }}" method="POST" onsubmit="return confirm('Hapus permanen data pesanan ini?')">
+                                    <form action="{{ route('order.destroy', $baseCode) }}" method="POST" onsubmit="return confirm('Hapus permanen KESELURUHAN data pesanan ini?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn-delete-custom" title="Hapus Pesanan">

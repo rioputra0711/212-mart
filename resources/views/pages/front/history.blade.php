@@ -2,12 +2,12 @@
 
 @section('content')
 <style>
-    /* KONFIGURASI WARNA (Sama dengan Index) */
     :root {
-        --bg-body: #F9FBF7;
-        --primary-sage: #6E9075;
-        --primary-dark: #374A50;
-        --text-main: #2C3E50;
+        --mart-blue: #001A9E;
+        --mart-red:  #E60000;
+        --bg-body:   #F4F6F9;
+        --text-dark: #333333;
+        --text-muted: #777777;
     }
 
     body {
@@ -17,78 +17,87 @@
 
     /* TYPOGRAPHY */
     h3.page-title {
-        color: var(--primary-dark);
-        font-weight: 700;
-        letter-spacing: 0.5px;
+        color: var(--mart-blue);
+        font-weight: 800;
+        font-size: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
         position: relative;
         display: inline-block;
         margin-bottom: 0;
     }
-    
+
     h3.page-title::after {
         content: '';
         display: block;
-        width: 60px;
-        height: 3px;
-        background-color: var(--primary-sage);
+        width: 50%;
+        height: 4px;
+        background-color: var(--mart-red);
         margin-top: 8px;
         border-radius: 2px;
     }
 
-    /* CARD STYLING */
+    /* CARD */
     .card-history {
         border: none;
         border-radius: 20px;
         background: #fff;
-        box-shadow: 0 10px 30px rgba(110, 144, 117, 0.1);
+        box-shadow: 0 10px 30px rgba(0, 26, 158, 0.08);
         overflow: hidden;
     }
 
     .card-header-custom {
-        background-color: #fff;
-        border-bottom: 2px solid #f1f3f5;
-        padding: 20px 30px;
+        background-color: var(--mart-blue);
+        padding: 18px 28px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
 
-    /* TABLE STYLING */
-    .table-custom {
-        margin-bottom: 0;
+    .card-header-custom h5 {
+        color: #ffffff;
+        font-weight: 800;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 1rem;
     }
+
+    /* TABLE */
+    .table-custom { margin-bottom: 0; }
 
     .table-custom thead th {
-        background-color: #f8f9fa;
-        color: var(--primary-dark);
-        font-weight: 700;
+        background-color: #f0f2fb;
+        color: var(--mart-blue);
+        font-weight: 800;
         text-transform: uppercase;
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         letter-spacing: 0.5px;
-        border-bottom: 2px solid #e9ecef;
-        padding: 15px 20px;
+        border-bottom: 2px solid #dde2f5;
+        padding: 15px 18px;
         vertical-align: middle;
     }
 
     .table-custom tbody td {
-        padding: 20px;
+        padding: 18px;
         vertical-align: middle;
         border-bottom: 1px solid #f1f3f5;
-        color: var(--text-main);
+        color: var(--text-dark);
     }
 
-    .table-custom tbody tr:last-child td {
-        border-bottom: none;
-    }
+    .table-custom tbody tr:last-child td { border-bottom: none; }
 
-    .table-custom tbody tr:hover {
-        background-color: #fafbfb;
-    }
+    .table-custom tbody tr:hover { background-color: #f8f9ff; }
 
     /* BADGES */
     .badge-transaction {
-        background-color: var(--primary-dark);
-        font-weight: 500;
-        padding: 8px 12px;
+        background-color: var(--mart-blue);
+        color: #ffffff;
+        font-weight: 700;
+        padding: 7px 13px;
         border-radius: 8px;
         letter-spacing: 0.5px;
+        font-size: 0.78rem;
     }
 
     .badge-status-pending {
@@ -115,101 +124,132 @@
         border: 1px solid #f5c2c7;
     }
 
-    /* BUTTONS */
-    .btn-sage-outline {
-        color: var(--primary-sage);
-        border: 2px solid var(--primary-sage);
+    /* HARGA */
+    .price-text {
+        color: var(--mart-red);
+        font-weight: 800;
+        font-size: 1rem;
+    }
+
+    /* TOMBOL BACK */
+    .btn-mart-outline {
+        color: var(--mart-blue);
+        border: 2px solid var(--mart-blue);
         border-radius: 10px;
-        font-weight: 600;
+        font-weight: 700;
         padding: 8px 20px;
         transition: all 0.3s ease;
+        font-size: 0.9rem;
     }
 
-    .btn-sage-outline:hover {
-        background-color: var(--primary-sage);
+    .btn-mart-outline:hover {
+        background-color: var(--mart-blue);
         color: white;
     }
 
-    .btn-sage {
-        background-color: var(--primary-sage);
-        color: white;
-        border: none;
-        border-radius: 10px;
-        padding: 12px 25px;
-        font-weight: 600;
-        box-shadow: 0 4px 6px rgba(110, 144, 117, 0.3);
-        transition: all 0.3s ease;
-    }
-
-    .btn-sage:hover {
-        background-color: var(--primary-dark);
-        color: white;
-        transform: translateY(-2px);
-    }
-
-    /* TOMBOL BAYAR KECIL DI TABEL */
+    /* TOMBOL BAYAR */
     .btn-bayar-table {
-        background-color: var(--primary-dark);
+        background-color: var(--mart-blue);
         color: white;
         border: none;
         border-radius: 8px;
         padding: 8px 15px;
-        font-size: 0.85rem;
-        font-weight: 600;
+        font-size: 0.82rem;
+        font-weight: 700;
         text-decoration: none;
         transition: all 0.3s ease;
         display: inline-block;
     }
 
     .btn-bayar-table:hover {
-        background-color: var(--primary-sage);
+        background-color: var(--mart-red);
         color: white;
         transform: translateY(-2px);
     }
 
-    /* EMPTY STATE */
-    .empty-state-icon {
-        color: #e9ecef;
-        margin-bottom: 20px;
-    }
-    /* TOMBOL BATAL KECIL DI TABEL */
+    /* TOMBOL BATAL */
     .btn-batal-table {
-        background-color: #dc3545;
+        background-color: var(--mart-red);
         color: white;
         border: none;
         border-radius: 8px;
         padding: 8px 15px;
-        font-size: 0.85rem;
-        font-weight: 600;
+        font-size: 0.82rem;
+        font-weight: 700;
         text-decoration: none;
         transition: all 0.3s ease;
         display: inline-block;
     }
 
     .btn-batal-table:hover {
-        background-color: #c82333;
+        background-color: #b91d17;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* BADGE LUNAS & DIBATALKAN */
+    .badge-dibayar {
+        background-color: var(--mart-blue);
+        color: #ffffff;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: inline-block;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-dibatalkan {
+        background-color: var(--mart-red);
+        color: #ffffff;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: inline-block;
+        letter-spacing: 0.5px;
+    }
+
+    /* EMPTY STATE */
+    .empty-state-icon { color: #dde2f5; margin-bottom: 20px; }
+
+    /* TOMBOL BELANJA (Empty State) */
+    .btn-mart-red {
+        background-color: var(--mart-red);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 28px;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-mart-red:hover {
+        background-color: var(--mart-blue);
         color: white;
         transform: translateY(-2px);
     }
 </style>
 
-{{-- LOGIKA GROUPING KERANJANG (Menggabungkan barang dengan kode struk yang sama) --}}
+{{-- GROUPING PESANAN BERDASARKAN KODE STRUK --}}
 @php
     $groupedOrders = $orders->groupBy(function($order) {
-        // Mengambil kode dasar (misal WEB-123456 dari WEB-123456-0)
         return preg_replace('/-\d+$/', '', $order->order_code);
     });
 @endphp
 
 <div class="container mt-5 mb-5">
     <div class="row justify-content-center">
-        <div class="col-md-11 col-lg-12"> 
+        <div class="col-md-11 col-lg-12">
+
             <div class="d-flex justify-content-between align-items-end mb-5">
                 <div>
                     <h3 class="page-title">Riwayat Pesanan</h3>
                     <p class="text-muted mb-0 mt-2 small">Daftar transaksi yang pernah Anda lakukan.</p>
                 </div>
-                <a href="{{ route('home-page') }}" class="btn btn-sage-outline btn-sm">
+                <a href="{{ route('home-page') }}" class="btn btn-mart-outline">
                     <i class="fas fa-arrow-left me-2"></i> Lanjut Belanja
                 </a>
             </div>
@@ -220,13 +260,19 @@
                         <i class="fas fa-shopping-basket fa-4x empty-state-icon"></i>
                         <h4 class="fw-bold text-dark mb-2">Belum ada pesanan</h4>
                         <p class="text-muted mb-4">Sepertinya Anda belum pernah berbelanja di sini.</p>
-                        <a href="{{ route('home-page') }}" class="btn btn-sage">
-                            Mulai Belanja Sekarang
+                        <a href="{{ route('home-page') }}" class="btn-mart-red">
+                            <i class="fas fa-store me-2"></i> Mulai Belanja Sekarang
                         </a>
                     </div>
                 </div>
             @else
-                <div class="card card-history shadow-sm">
+                <div class="card card-history">
+
+                    <div class="card-header-custom">
+                        <i class="fas fa-receipt text-white fa-lg"></i>
+                        <h5>Semua Transaksi</h5>
+                    </div>
+
                     <div class="table-responsive">
                         <table class="table table-custom mb-0">
                             <thead>
@@ -236,17 +282,16 @@
                                     <th>Total Bayar</th>
                                     <th>Status Pesanan</th>
                                     <th>Tanggal</th>
-                                    <th class="text-center">Pembayaran</th> 
+                                    <th class="text-center">Pembayaran</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($groupedOrders as $baseCode => $group)
                                     @php
-                                        // Mengambil informasi gabungan dari grup keranjang ini
                                         $firstOrder = $group->first();
                                         $totalPrice = $group->sum('total_price');
-                                        $status = $firstOrder->status;
-                                        $date = $firstOrder->created_at;
+                                        $status     = $firstOrder->status;
+                                        $date       = $firstOrder->created_at;
                                     @endphp
                                 <tr>
                                     <td class="px-4">
@@ -254,12 +299,12 @@
                                             {{ $baseCode }}
                                         </span>
                                     </td>
-                                    
+
                                     <td>
                                         <ul class="list-unstyled mb-0">
                                             @foreach($group as $item)
-                                            <li class="mb-1" style="font-size: 0.9rem;">
-                                                <i class="fas fa-angle-right text-muted me-1 small"></i>
+                                            <li class="mb-1" style="font-size: 0.88rem;">
+                                                <i class="fas fa-angle-right me-1" style="color: var(--mart-blue);"></i>
                                                 <span class="fw-bold text-dark">{{ $item->product->product_name ?? 'Produk Dihapus' }}</span>
                                                 <span class="text-muted ms-1">({{ $item->total_item }}x Rp {{ number_format($item->product->price ?? 0, 0, ',', '.') }})</span>
                                             </li>
@@ -268,9 +313,9 @@
                                     </td>
 
                                     <td>
-                                        <h6 class="fw-bold text-success mb-0">
+                                        <span class="price-text">
                                             Rp {{ number_format($totalPrice, 0, ',', '.') }}
-                                        </h6>
+                                        </span>
                                     </td>
 
                                     <td>
@@ -293,9 +338,9 @@
                                         @endif
                                     </td>
 
-                                    <td class="text-muted small">
-                                        <div class="fw-bold">{{ $date->format('d M Y') }}</div>
-                                        <div>{{ $date->format('H:i') }} WIB</div>
+                                    <td>
+                                        <div class="fw-bold" style="font-size: 0.9rem;">{{ $date->format('d M Y') }}</div>
+                                        <div class="text-muted small">{{ $date->format('H:i') }} WIB</div>
                                     </td>
 
                                     <td class="text-center">
@@ -304,8 +349,8 @@
                                                 <a href="{{ route('customer.order.pay', $baseCode) }}" class="btn-bayar-table shadow-sm">
                                                     <i class="fas fa-credit-card me-1"></i> Bayar
                                                 </a>
-                                                
-                                                <form action="{{ route('customer.order.cancel', $baseCode) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?')">
+                                                <form action="{{ route('customer.order.cancel', $baseCode) }}" method="POST"
+                                                      onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini?')">
                                                     @csrf
                                                     @method('PUT')
                                                     <button type="submit" class="btn-batal-table shadow-sm">
@@ -314,11 +359,11 @@
                                                 </form>
                                             </div>
                                         @elseif($status == 'cancelled')
-                                            <span class="badge bg-danger px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                                            <span class="badge-dibatalkan shadow-sm">
                                                 <i class="fas fa-times-circle me-1"></i> DIBATALKAN
                                             </span>
                                         @else
-                                            <span class="badge bg-success px-3 py-2 rounded-pill shadow-sm" style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                                            <span class="badge-dibayar shadow-sm">
                                                 <i class="fas fa-check-double me-1"></i> DIBAYAR
                                             </span>
                                         @endif

@@ -12,14 +12,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    
+
     <style>
-        /* GLOBAL ALFAGIFT THEME */
         :root {
-            --alfa-red: #DA251D;    /* Merah Alfamart */
-            --alfa-yellow: #F4A51C; /* Kuning/Oranye Alfamart */
+            --alfa-red: #DA251D;
+            --alfa-yellow: #F4A51C;
             --alfa-dark: #333333;
-            --bg-body: #F4F6F9;     /* Abu-abu sangat terang untuk background */
+            --bg-body: #F4F6F9;
         }
 
         body {
@@ -52,7 +51,7 @@
             background-color: var(--alfa-red);
             padding: 12px 0;
         }
-        
+
         .navbar-brand {
             display: block;
             text-decoration: none;
@@ -139,7 +138,7 @@
             height: 100%;
         }
         .category-btn:hover { color: #b91d17; }
-        
+
         .bottom-bar .nav-link {
             color: var(--alfa-dark) !important;
             font-weight: 600;
@@ -172,7 +171,7 @@
     <div class="middle-bar sticky-top shadow-sm" style="z-index: 1030;">
         <div class="container">
             <div class="row align-items-center">
-                
+
                 <div class="col-6 col-lg-2 d-flex align-items-center">
                     <a class="navbar-brand" href="{{ route('home-page') }}">
                         <div class="logo-wrapper shadow-sm">
@@ -181,16 +180,23 @@
                     </a>
                 </div>
 
+                {{-- FORM SEARCH YANG SUDAH BERFUNGSI --}}
                 <div class="col-12 col-lg-5 mt-3 mt-lg-0 order-3 order-lg-2">
-                    <form action="#" class="search-form d-flex shadow-sm">
-                        <input type="text" class="form-control" placeholder="Cari produk, merk, atau kategori...">
-                        <button class="btn btn-search" type="button"><i class="fas fa-search"></i></button>
+                    <form action="{{ route('home-page') }}" method="GET" class="search-form d-flex shadow-sm">
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Cari produk, merk, atau kategori..."
+                               value="{{ request('search') }}">
+                        <button class="btn btn-search" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
                     </form>
                 </div>
 
                 <div class="col-6 col-lg-5 text-end d-flex justify-content-end align-items-center gap-3 order-2 order-lg-3">
                     @if (Auth::check())
-                        
+
                         @if(Auth::user()->roles != 'ADMIN')
                             <!-- TOMBOL KERANJANG -->
                             <a href="#" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" class="text-white text-decoration-none fw-bold px-2 position-relative" style="font-size: 14px;">
@@ -207,11 +213,11 @@
 
                         <div class="dropdown">
                             <button class="btn btn-user dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-user-circle fa-lg"></i> 
+                                <i class="fas fa-user-circle fa-lg"></i>
                                 <span class="d-none d-md-inline">{{ explode(' ', Auth::user()->name)[0] }}</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
-                                @if(Auth::user()->roles == 'ADMIN') 
+                                @if(Auth::user()->roles == 'ADMIN')
                                     <li><a class="dropdown-item py-2" href="{{ route('admin.dashboard') }}"><i class="fas fa-tachometer-alt me-2 text-primary"></i> Admin Panel</a></li>
                                 @else
                                     <li><a class="dropdown-item py-2" href="{{ route('customer.profile') }}"><i class="fas fa-user-cog me-2 text-primary"></i> Pengaturan Akun</a></li>
@@ -220,11 +226,14 @@
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
-                                        <button class="dropdown-item text-danger py-2" type="submit"><i class="fas fa-sign-out-alt me-2"></i> Keluar</button>
+                                        <button class="dropdown-item text-danger py-2" type="submit">
+                                            <i class="fas fa-sign-out-alt me-2"></i> Keluar
+                                        </button>
                                     </form>
                                 </li>
                             </ul>
                         </div>
+
                     @else
                         <a class="btn btn-outline-theme px-4 py-2" href="{{ route('login') }}">Masuk</a>
                         <a class="btn btn-theme px-4 py-2 d-none d-sm-block shadow-sm" href="{{ route('register') }}">Daftar</a>
@@ -241,7 +250,10 @@
                 <i class="fas fa-th-large"></i> KATEGORI
             </button>
             <ul class="nav ms-3">
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('home-page') ? 'text-danger' : '' }}" href="{{ route('home-page') }}">Beranda</a></li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('home-page') && !request('search') ? 'text-danger fw-bold' : '' }}"
+                       href="{{ route('home-page') }}">Beranda</a>
+                </li>
                 <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-tags text-danger me-1"></i> Promo</a></li>
                 <li class="nav-item"><a class="nav-link" href="#">Kebutuhan Dapur</a></li>
                 <li class="nav-item"><a class="nav-link" href="#">Snack & Minuman</a></li>
@@ -253,7 +265,9 @@
     <!-- OFFCANVAS KERANJANG BELANJA -->
     <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
         <div class="offcanvas-header" style="background-color: var(--alfa-red); color: white;">
-            <h5 class="offcanvas-title fw-bold" id="cartOffcanvasLabel"><i class="fas fa-shopping-cart me-2"></i> Keranjang Belanja</h5>
+            <h5 class="offcanvas-title fw-bold" id="cartOffcanvasLabel">
+                <i class="fas fa-shopping-cart me-2"></i> Keranjang Belanja
+            </h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column">
@@ -265,7 +279,10 @@
                     <h5 class="fw-bold m-0">Total:</h5>
                     <h5 class="fw-bold m-0 text-danger" id="front-cart-total">Rp 0</h5>
                 </div>
-                <button class="btn btn-theme w-100 py-3 fw-bold shadow-sm" id="btn-front-checkout" onclick="checkoutWebCart()" style="font-size: 1.1rem; background-color: var(--alfa-red);">
+                <button class="btn btn-theme w-100 py-3 fw-bold shadow-sm"
+                        id="btn-front-checkout"
+                        onclick="checkoutWebCart()"
+                        style="font-size: 1.1rem; background-color: var(--alfa-red);">
                     Lanjut ke Pembayaran <i class="fas fa-arrow-right ms-2"></i>
                 </button>
             </div>
@@ -286,7 +303,7 @@
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <!-- SCRIPT KERANJANG BELANJA WEB -->
     <script>
         let webCart = JSON.parse(localStorage.getItem('web_cart')) || [];
@@ -298,7 +315,7 @@
 
         function addToWebCart(code, name, price, maxStock, image) {
             let existing = webCart.find(item => item.product_code === code);
-            
+
             if (existing) {
                 if (existing.qty < maxStock) {
                     existing.qty += 1;
@@ -318,10 +335,8 @@
                 alert(name + ' ditambahkan ke keranjang!');
             }
             saveCart();
-            
-            // Tutup modal produk jika sedang terbuka
+
             $('.modal').modal('hide');
-            // Buka offcanvas keranjang
             var cartOffcanvas = new bootstrap.Offcanvas(document.getElementById('cartOffcanvas'));
             cartOffcanvas.show();
         }
@@ -329,7 +344,7 @@
         function changeWebQty(index, amount) {
             let item = webCart[index];
             let newQty = item.qty + amount;
-            
+
             if (newQty > 0 && newQty <= item.maxStock) {
                 item.qty = newQty;
                 saveCart();
@@ -339,7 +354,7 @@
         }
 
         function removeWebItem(index) {
-            if(confirm('Hapus item ini dari keranjang?')) {
+            if (confirm('Hapus item ini dari keranjang?')) {
                 webCart.splice(index, 1);
                 saveCart();
             }
@@ -351,21 +366,28 @@
             let totalItems = 0;
 
             if (webCart.length === 0) {
-                html = `<div class="text-center text-muted mt-5"><i class="fas fa-shopping-basket fa-4x mb-3 opacity-25"></i><p>Keranjang Anda masih kosong.</p></div>`;
+                html = `
+                    <div class="text-center text-muted mt-5">
+                        <i class="fas fa-shopping-basket fa-4x mb-3 opacity-25"></i>
+                        <p>Keranjang Anda masih kosong.</p>
+                    </div>`;
                 document.getElementById('btn-front-checkout').disabled = true;
             } else {
                 webCart.forEach((item, index) => {
                     let subtotal = item.price * item.qty;
                     total += subtotal;
                     totalItems += item.qty;
-                    
+
                     html += `
                     <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
-                        <img src="${item.image}" alt="${item.name}" class="rounded border" style="width: 60px; height: 60px; object-fit: contain; padding: 2px;">
+                        <img src="${item.image}" alt="${item.name}" class="rounded border"
+                             style="width: 60px; height: 60px; object-fit: contain; padding: 2px;">
                         <div class="ms-3 flex-grow-1">
                             <div class="d-flex justify-content-between align-items-start">
                                 <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.9rem;">${item.name}</h6>
-                                <button class="btn btn-link text-danger p-0 ms-2" onclick="removeWebItem(${index})"><i class="fas fa-trash-alt"></i></button>
+                                <button class="btn btn-link text-danger p-0 ms-2" onclick="removeWebItem(${index})">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
                             </div>
                             <div class="text-muted small mb-2">Rp ${new Intl.NumberFormat('id-ID').format(item.price)}</div>
                             <div class="d-flex justify-content-between align-items-center">
@@ -384,10 +406,9 @@
 
             document.getElementById('front-cart-items').innerHTML = html;
             document.getElementById('front-cart-total').innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
-            
-            // Update Badge di Navbar
+
             let badge = document.getElementById('cart-badge');
-            if(badge) {
+            if (badge) {
                 badge.innerText = totalItems;
                 badge.style.display = totalItems > 0 ? 'inline-block' : 'none';
             }
@@ -395,7 +416,7 @@
 
         function checkoutWebCart() {
             if (webCart.length === 0) return;
-            
+
             @if(!Auth::check())
                 alert('Silakan login terlebih dahulu untuk checkout.');
                 window.location.href = "{{ route('login') }}";
@@ -406,7 +427,6 @@
             btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Memproses...';
             btn.disabled = true;
 
-            // Kumpulkan catatan dari prompt (opsional)
             let notes = prompt("Tambahkan catatan pesanan (opsional):", "");
 
             fetch('{{ route("order.store.cart") }}', {
@@ -420,8 +440,8 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    localStorage.removeItem('web_cart'); // Kosongkan keranjang
-                    window.location.href = data.redirect_url; // Redirect ke halaman pembayaran midtrans
+                    localStorage.removeItem('web_cart');
+                    window.location.href = data.redirect_url;
                 } else {
                     alert('Gagal: ' + data.message);
                     btn.innerHTML = 'Lanjut ke Pembayaran <i class="fas fa-arrow-right ms-2"></i>';
@@ -436,12 +456,11 @@
             });
         }
 
-        // Panggil render saat halaman dimuat
         document.addEventListener("DOMContentLoaded", function() {
             renderWebCart();
         });
     </script>
-    
+
     @yield('scripts')
 </body>
 </html>

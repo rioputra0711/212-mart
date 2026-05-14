@@ -12,11 +12,27 @@ class FrontController extends Controller
     /**
      * Menampilkan halaman utama marketplace.
      */
-    public function index()
-    { 
-        $products = Product::with('category')->get(); 
-        return view('pages.front.index', compact('products')); 
-    } 
+    public function index(Request $request)
+{ 
+    $query = Product::with('category');
+
+    // Jika ada input search
+    if ($request->filled('search')) {
+        $keyword = $request->search;
+        $query->where(function($q) use ($keyword) {
+            $q->where('product_name', 'like', '%' . $keyword . '%')
+              ->orWhere('product_description', 'like', '%' . $keyword . '%')
+              ->orWhereHas('category', function($q2) use ($keyword) {
+                  $q2->where('category_name', 'like', '%' . $keyword . '%');
+              });
+        });
+    }
+
+    $products = $query->get();
+    $searchKeyword = $request->search ?? '';
+
+    return view('pages.front.index', compact('products', 'searchKeyword')); 
+}
 
     /**
      * Memproses transaksi pesanan dari pembeli.
